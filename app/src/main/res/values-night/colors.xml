@@ -1,0 +1,5 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <!-- Reverso: el azul noche del dorso del naipe. -->
+    <color name="fondo">#0D1422</color>
+</resources>

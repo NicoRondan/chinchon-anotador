@@ -1,0 +1,17 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- La marca, "el as de oros": naipe de cartulina con filete y pinta de tinta de imprenta y la moneda de oro, inclinado -6 grados. Geometria en DESIGN.md (viewport 108, naipe 36x52 centrado en 54,54). Recortada al naipe para usarla dentro de la app (setup, ganador). -->
+<vector xmlns:android="http://schemas.android.com/apk/res/android"
+    android:width="60dp"
+    android:height="60dp"
+    android:viewportWidth="60"
+    android:viewportHeight="60">
+    <group android:translateX="-24" android:translateY="-24">
+        <group android:pivotX="54" android:pivotY="54" android:rotation="-6">
+            <path android:pathData="M40.5,28 H67.5 a4.5,4.5 0 0,1 4.5,4.5 V75.5 a4.5,4.5 0 0,1 -4.5,4.5 H40.5 a4.5,4.5 0 0,1 -4.5,-4.5 V32.5 a4.5,4.5 0 0,1 4.5,-4.5 Z" android:fillColor="#FFFCFCFA" android:strokeColor="#FF14213D" android:strokeWidth="1.75" />
+            <path android:pathData="M41.5,31.5 H66.5 a2,2 0 0,1 2,2 V74.5 a2,2 0 0,1 -2,2 H41.5 a2,2 0 0,1 -2,-2 V33.5 a2,2 0 0,1 2,-2 Z" android:strokeColor="#FF14213D" android:strokeWidth="1" />
+            <path android:pathData="M44.5,54 a9.5,9.5 0 1,0 19.0,0 a9.5,9.5 0 1,0 -19.0,0 Z" android:fillColor="#FFF2C230" android:strokeColor="#FF14213D" android:strokeWidth="1.5" />
+            <path android:pathData="M48.5,54 a5.5,5.5 0 1,0 11.0,0 a5.5,5.5 0 1,0 -11.0,0 Z" android:strokeColor="#FF14213D" android:strokeWidth="1" />
+            <path android:pathData="M52.2,54 a1.8,1.8 0 1,0 3.6,0 a1.8,1.8 0 1,0 -3.6,0 Z" android:fillColor="#FF14213D" />
+        </group>
+    </group>
+</vector>

@@ -1,0 +1,37 @@
+# Gradle
+.gradle/
+build/
+**/build/
+!gradle/wrapper/gradle-wrapper.jar
+
+# Configuración local (ruta del SDK, etc.)
+local.properties
+
+# Firma: NUNCA versionar claves ni sus contraseñas
+*.jks
+*.keystore
+keystore.properties
+
+# Kotlin
+.kotlin/
+
+# IDE
+.idea/
+*.iml
+.vscode/
+captures/
+.externalNativeBuild/
+.cxx/
+
+# Salidas de Android
+*.apk
+*.aab
+*.ap_
+*.dex
+
+# SO
+.DS_Store
+Thumbs.db
+
+# Node (herramientas de paridad)
+node_modules/

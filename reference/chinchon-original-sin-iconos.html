@@ -1,0 +1,934 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="theme-color" content="#0f262b">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+<meta name="apple-mobile-web-app-title" content="Chinchón">
+<meta name="application-name" content="Chinchón">
+<meta name="description" content="Anotador de puntos para Chinchón: eliminación a los 100, reenganche, temporizadores y control de reparto.">
+
+
+
+<title>Chinchón · Anotador</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Bricolage+Grotesque:opsz,wght@12..96,600;12..96,700;12..96,800&family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet">
+<style>
+  :root{
+    --mesa:#0f262b; --mesa-2:#0a1a1e; --line:#1e3a40;
+    --carta:#f4ecd8; --carta-line:#d8c8a3;
+    --tinta:#2a2118; --tinta-soft:#7a6b54;
+    --oro:#cba12f; --oro-2:#b78f27; --oro-soft:#efe2b0;
+    --copa:#a8322c; --copa-soft:#e7c3bf;
+    --espada:#3f7d8c; --basto:#5f9a4f;
+    --r:16px; --r-sm:10px;
+    --sh:0 10px 30px rgba(0,0,0,.28);
+  }
+  *{box-sizing:border-box}
+  html,body{margin:0;padding:0}
+  body{
+    font-family:Inter,system-ui,sans-serif;
+    background:radial-gradient(120% 80% at 50% -10%, #16323a 0%, var(--mesa) 45%, var(--mesa-2) 100%);
+    background-attachment:fixed;
+    color:var(--carta);
+    min-height:100dvh;
+    -webkit-font-smoothing:antialiased;
+    padding:env(safe-area-inset-top) env(safe-area-inset-right) env(safe-area-inset-bottom) env(safe-area-inset-left);
+  }
+  .wrap{max-width:560px;margin:0 auto;padding:22px 18px 60px;display:flex;flex-direction:column;gap:18px}
+
+  /* Wordmark */
+  .head{text-align:center;padding:14px 0 4px}
+  .word{font-family:'Bricolage Grotesque',sans-serif;font-weight:800;font-size:clamp(40px,12vw,60px);letter-spacing:-.02em;line-height:.95}
+  .tag{font-size:13px;letter-spacing:.18em;text-transform:uppercase;color:var(--oro);margin-top:8px;font-weight:600}
+
+  /* Panel (cream surface) */
+  .panel{background:var(--carta);color:var(--tinta);border-radius:var(--r);padding:20px;box-shadow:var(--sh);border:1px solid var(--carta-line);display:flex;flex-direction:column;gap:14px}
+  .panel-h{font-family:'Bricolage Grotesque',sans-serif;font-weight:700;font-size:20px;letter-spacing:-.01em}
+
+  .fields{display:flex;flex-direction:column;gap:10px}
+  .field{display:flex;align-items:center;gap:8px}
+  .name-input{flex:1;min-width:0;font:inherit;font-size:16px;padding:13px 14px;border-radius:var(--r-sm);border:1.5px solid var(--carta-line);background:#fbf6e9;color:var(--tinta)}
+  .name-input::placeholder{color:#b6a67f}
+  .name-input:focus-visible,.num-input:focus-visible{outline:3px solid var(--oro);outline-offset:1px;border-color:var(--oro)}
+  .icon-btn{flex:none;width:38px;height:38px;border-radius:10px;border:1.5px solid var(--carta-line);background:#fbf6e9;color:var(--copa);font-size:20px;line-height:1;cursor:pointer}
+  .icon-btn:hover{background:var(--copa);color:#fff;border-color:var(--copa)}
+
+  .btn{font:inherit;font-weight:600;font-size:16px;border:none;border-radius:var(--r-sm);padding:14px 18px;cursor:pointer;transition:transform .04s ease, background .15s ease, box-shadow .15s ease}
+  .btn:active{transform:translateY(1px)}
+  .btn:focus-visible{outline:3px solid var(--oro);outline-offset:2px}
+  .btn-primary{background:var(--oro);color:#241c10;box-shadow:0 6px 16px rgba(203,161,47,.35)}
+  .btn-primary:hover{background:var(--oro-2)}
+  .btn-primary:disabled{background:#d8cba0;color:#8a7c52;box-shadow:none;cursor:not-allowed}
+  .btn-danger{background:var(--copa);color:#fff;box-shadow:0 6px 16px rgba(168,50,44,.32)}
+  .btn-danger:hover{background:#922a25}
+  .btn-block{width:100%}
+  .btn-add{background:transparent;color:var(--tinta);border:1.5px dashed var(--carta-line);align-self:flex-start;padding:11px 14px}
+  .btn-add:hover{border-color:var(--oro);color:var(--oro-2)}
+  .btn-ghost{background:transparent;color:var(--carta);border:1.5px solid var(--line)}
+  .btn-ghost:hover{border-color:var(--oro);color:var(--oro)}
+  .err{color:var(--copa);font-size:14px;font-weight:600}
+  .rule-note{font-size:13.5px;line-height:1.55;color:var(--tinta-soft);margin:0}
+
+  /* Topbar */
+  .topbar{display:flex;align-items:center;justify-content:space-between;gap:10px;padding:2px}
+  .tb-left{display:flex;align-items:baseline;gap:10px;min-width:0}
+  .tb-word{font-family:'Bricolage Grotesque',sans-serif;font-weight:800;font-size:22px;letter-spacing:-.01em}
+  .tb-round{font-size:13px;color:var(--oro);font-weight:600;white-space:nowrap}
+  .tb-right{display:flex;gap:8px;flex:none}
+  .menu-btn{font:inherit;font-size:13.5px;font-weight:600;background:transparent;border:1px solid var(--line);color:var(--carta);padding:7px 12px;border-radius:9px;cursor:pointer}
+  .menu-btn:hover{border-color:var(--oro);color:var(--oro)}
+
+  /* Scoreboard */
+  .board{display:flex;flex-direction:column;gap:10px}
+  .pcard{background:var(--carta);color:var(--tinta);border-radius:14px;padding:14px 15px;box-shadow:var(--sh);border:1px solid var(--carta-line);display:flex;flex-direction:column;gap:9px}
+  .pcard.lead{border-color:var(--oro);box-shadow:0 8px 22px rgba(203,161,47,.22)}
+  .pcard.out{opacity:.6;filter:saturate(.7)}
+  .pc-top{display:flex;align-items:center;justify-content:space-between;gap:12px}
+  .pname{display:flex;align-items:center;gap:8px;min-width:0;flex:1}
+  .pn-text{font-family:'Bricolage Grotesque',sans-serif;font-weight:700;font-size:18px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;min-width:0}
+  .pscore{font-weight:800;font-size:30px;font-variant-numeric:tabular-nums;letter-spacing:-.02em;flex:none}
+  .bar{height:8px;border-radius:99px;background:#e4d7b6;overflow:hidden}
+  .bar-fill{height:100%;border-radius:99px;transition:width .45s cubic-bezier(.22,1,.36,1), background .3s ease}
+  .chips{display:flex;flex-wrap:wrap;gap:6px}
+  .chip{font-size:11.5px;font-weight:600;padding:3px 8px;border-radius:99px;line-height:1.3;white-space:nowrap}
+  .chip-gold{background:var(--oro-soft);color:#7a5e12}
+  .chip-red{background:var(--copa-soft);color:#7e221d}
+  .chip-muted{background:#eadfc4;color:#8a7c5c}
+  .chip-ghost{background:transparent;border:1px solid var(--carta-line);color:#8a7c5c}
+
+  @media (prefers-reduced-motion: no-preference){
+    .bar-fill.risk{animation:pulse 1.4s ease-in-out infinite}
+  }
+  @keyframes pulse{0%,100%{opacity:1}50%{opacity:.5}}
+
+  /* Round entry */
+  .entry{background:var(--carta);color:var(--tinta);border-radius:14px;padding:16px;box-shadow:var(--sh);border:1px solid var(--carta-line);display:flex;flex-direction:column;gap:12px}
+  .entry-head{font-family:'Bricolage Grotesque',sans-serif;font-weight:700;font-size:18px}
+  .entry-sub{font-size:13px;color:var(--tinta-soft);margin-top:-8px}
+  .entry-row{display:flex;align-items:center;gap:10px}
+  .er-name{flex:1;min-width:0;font-weight:600;font-size:15px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+  .num-input{width:78px;flex:none;font:inherit;font-size:17px;font-weight:700;text-align:center;font-variant-numeric:tabular-nums;padding:11px 6px;border-radius:10px;border:1.5px solid var(--carta-line);background:#fbf6e9;color:var(--tinta)}
+  .qchips{display:flex;gap:6px;flex:none}
+  .qchip{font:inherit;font-size:13px;font-weight:700;width:38px;padding:9px 0;border-radius:9px;border:1.5px solid var(--carta-line);background:#fff;color:var(--tinta-soft);cursor:pointer}
+  .qchip:hover{border-color:var(--oro);color:var(--oro-2)}
+  .entry-foot{display:flex;align-items:center;justify-content:space-between;gap:12px;flex-wrap:wrap}
+  .hint{font-size:12px;color:var(--tinta-soft)}
+  .entry-foot .btn{flex:none}
+
+  /* History */
+  .hist{background:rgba(244,236,216,.05);border:1px solid var(--line);border-radius:12px;padding:0 14px}
+  .hist>summary{cursor:pointer;list-style:none;padding:12px 0;font-weight:600;font-size:14px;color:var(--oro);display:flex;align-items:center;gap:8px}
+  .hist>summary::-webkit-details-marker{display:none}
+  .hist>summary::after{content:'';margin-left:auto;width:8px;height:8px;border-right:2px solid var(--oro);border-bottom:2px solid var(--oro);transform:rotate(45deg);transition:transform .2s}
+  .hist[open]>summary::after{transform:rotate(-135deg)}
+  .hist-body{display:flex;flex-direction:column;gap:10px;padding:4px 0 14px}
+  .round-item{display:flex;gap:12px;align-items:flex-start}
+  .ri-n{flex:none;font-size:12px;font-weight:700;color:var(--oro);width:62px;padding-top:3px}
+  .ri-chips{display:flex;flex-wrap:wrap;gap:6px}
+  .rchip{font-size:12px;background:rgba(244,236,216,.07);border:1px solid var(--line);color:var(--carta);padding:3px 9px;border-radius:99px}
+  .rchip b{font-weight:700}
+  .mini{font-size:10.5px;font-weight:700;padding:1px 5px;border-radius:6px;margin-left:5px}
+  .mini.gold{background:var(--oro);color:#241c10}
+  .mini.red{background:var(--copa);color:#fff}
+
+  /* Re-entry modal */
+  .overlay{position:fixed;inset:0;background:rgba(6,16,18,.74);backdrop-filter:blur(3px);display:flex;align-items:flex-end;justify-content:center;padding:16px;z-index:50}
+  .modal{background:var(--carta);color:var(--tinta);width:100%;max-width:520px;border-radius:18px;padding:22px;box-shadow:0 -10px 40px rgba(0,0,0,.4);display:flex;flex-direction:column;gap:14px;outline:none;animation:rise .25s cubic-bezier(.22,1,.36,1)}
+  @keyframes rise{from{transform:translateY(16px);opacity:.6}to{transform:none;opacity:1}}
+  .m-title{font-family:'Bricolage Grotesque',sans-serif;margin:0;font-size:22px;font-weight:800}
+  .m-sub{margin:0;font-size:13.5px;line-height:1.5;color:var(--tinta-soft)}
+  .bustees{display:flex;flex-direction:column;gap:12px}
+  .bustee{border:1.5px solid var(--carta-line);border-radius:12px;padding:13px;display:flex;flex-direction:column;gap:9px;background:#fbf6e9}
+  .b-name{font-weight:700;font-size:16px;display:flex;gap:8px;align-items:baseline;flex-wrap:wrap}
+  .b-over{font-size:12.5px;font-weight:600;color:var(--copa)}
+  .opts{display:flex;flex-direction:column;gap:7px}
+  .opt{display:flex;align-items:center;gap:9px;font-size:14px;font-weight:500;padding:10px 11px;border-radius:9px;border:1.5px solid transparent;background:#fff;cursor:pointer}
+  .opt:hover{border-color:var(--carta-line)}
+  .opt input{accent-color:var(--oro);width:18px;height:18px;flex:none}
+  .opt:has(input:checked){border-color:var(--oro);background:var(--oro-soft)}
+  .m-actions{display:flex;gap:10px;margin-top:2px}
+  .m-actions .btn{flex:1}
+  .m-actions .btn-ghost{color:var(--tinta);border-color:var(--carta-line)}
+  .m-actions .btn-ghost:hover{border-color:var(--copa);color:var(--copa)}
+
+  /* Finished */
+  .win{display:flex;align-items:center;gap:18px;justify-content:center;padding:18px 6px 6px}
+  .cup-wrap{flex:none;color:var(--oro);filter:drop-shadow(0 6px 14px rgba(203,161,47,.4))}
+  .cup{width:62px;height:62px;display:block}
+  .win-eyebrow{font-size:12px;letter-spacing:.2em;text-transform:uppercase;color:var(--oro);font-weight:700}
+  .win-name{font-family:'Bricolage Grotesque',sans-serif;font-weight:800;font-size:clamp(30px,9vw,42px);margin:2px 0 4px;letter-spacing:-.02em;line-height:1;word-break:break-word}
+  .win-sub{font-size:14px}
+  .standings{display:flex;flex-direction:column;gap:8px}
+  .standing{display:flex;align-items:center;gap:12px;padding:11px 13px;border-radius:11px;background:#fbf6e9;border:1px solid var(--carta-line)}
+  .standing.first{background:var(--oro-soft);border-color:var(--oro)}
+  .pos{flex:none;width:24px;height:24px;border-radius:7px;background:var(--tinta);color:var(--carta);display:grid;place-items:center;font-size:13px;font-weight:800;font-variant-numeric:tabular-nums}
+  .standing.first .pos{background:var(--oro);color:#241c10}
+  .s-name{flex:1;min-width:0;font-weight:700;font-size:16px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+  .s-total{font-weight:800;font-size:18px;font-variant-numeric:tabular-nums}
+  .end-actions{display:flex;gap:10px}
+  .end-actions .btn{flex:1}
+  .link-undo{align-self:center;background:none;border:none;color:#9fb0b3;font:inherit;font-size:13px;text-decoration:underline;cursor:pointer;padding:6px}
+  .link-undo:hover{color:var(--oro)}
+
+  noscript{display:block;text-align:center;padding:40px 20px}
+  /* Status bar: temporizadores + reparto */
+  .statusbar{display:flex;align-items:center;justify-content:space-between;gap:10px;background:rgba(244,236,216,.05);border:1px solid var(--line);border-radius:12px;padding:8px 10px}
+  .timers{display:flex;gap:8px}
+  .tmr{display:flex;flex-direction:column;align-items:flex-start;line-height:1;padding:5px 11px;border-radius:9px;background:rgba(0,0,0,.2)}
+  .tmr-k{font-size:9.5px;letter-spacing:.09em;text-transform:uppercase;color:rgba(244,236,216,.6);font-weight:700;margin-bottom:4px}
+  .tmr-v{font-size:17px;font-weight:700;font-variant-numeric:tabular-nums;color:var(--carta)}
+  .tmr.round .tmr-v{color:var(--oro)}
+  .dealer{display:flex;flex-direction:column;align-items:flex-end;line-height:1;min-width:0}
+  .dealer-k{font-size:9.5px;letter-spacing:.09em;text-transform:uppercase;color:var(--oro);font-weight:700;margin-bottom:4px}
+  .dealer-v{font-size:15px;font-weight:700;color:var(--carta);max-width:44vw;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+  .dealer-v::before{content:'\1F0A0';font-size:14px;margin-right:5px;opacity:.9;-webkit-text-fill-color:initial}
+
+  /* Selector: quién reparte primero */
+  .deal-sub{margin:0;font-size:13px;line-height:1.5;color:#6f6350}
+  .deal-opts{display:flex;flex-direction:column;gap:9px;margin-top:2px}
+  .deal-opt{display:flex;align-items:center;gap:12px;width:100%;text-align:left;font:inherit;cursor:pointer;background:#fbf6e9;border:1.5px solid var(--carta-line);border-radius:12px;padding:13px 14px;color:var(--tinta);transition:border-color .15s ease, background .15s ease, transform .04s ease}
+  .deal-opt:hover{border-color:var(--oro);background:#fff}
+  .deal-opt:active{transform:translateY(1px)}
+  .deal-opt:focus-visible{outline:3px solid var(--oro);outline-offset:2px}
+  .do-seat{flex:none;width:27px;height:27px;border-radius:50%;background:var(--mesa);color:var(--oro);font-size:13px;font-weight:700;display:flex;align-items:center;justify-content:center}
+  .do-name{font-weight:600;font-size:16px;flex:1;min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+  .do-go{flex:none;color:var(--oro);font-weight:800;font-size:20px;line-height:1}
+
+  /* Historial: reparto + duración por ronda */
+  .ri-meta{font-weight:500;font-size:11px;color:rgba(244,236,216,.5)}
+  .ri-deal{margin-left:8px}
+  .ri-dur{margin-left:8px;font-variant-numeric:tabular-nums}
+  .win-time{font-size:13px;color:var(--oro);font-weight:600;margin-top:7px;font-variant-numeric:tabular-nums}
+</style>
+</head>
+<body>
+<div id="app"></div>
+<noscript>Necesitás tener JavaScript activado para usar el anotador.</noscript>
+<script>
+(function(){
+  "use strict";
+
+  var KEY = "chinchon-anotador-v2";
+  var MAX = 8, LIMIT = 100;
+
+  var app = document.getElementById("app");
+
+  function esc(s){
+    return String(s).replace(/[&<>"']/g, function(c){
+      return {"&":"&amp;","<":"&lt;",">":"&gt;","\"":"&quot;","'":"&#39;"}[c];
+    });
+  }
+  function deep(o){ return JSON.parse(JSON.stringify(o)); }
+  function clamp(n,a,b){ return Math.max(a, Math.min(b, n)); }
+
+  var setupNames = ["", ""];
+  var setupError = "";
+  var confirmAsk = null;
+
+  function freshSetupState(){
+    return { phase:"setup", players:[], rounds:[], outCounter:0, winnerId:null, pending:null, setupNames:["",""],
+             dealerId:null, startedAt:null, roundStartedAt:null, finishedAt:null };
+  }
+  function load(){
+    // 1) Hash de la URL: es lo unico que sobrevive de forma confiable cuando
+    //    el archivo se abre como file:// en el celular y el navegador descarta
+    //    la pestania al cambiar de app o minimizar.
+    try{
+      var h = location.hash || "";
+      if(h.charAt(0) === "#") h = h.slice(1);
+      if(h.indexOf("s2=") === 0){
+        var sh = JSON.parse(decodeURIComponent(h.slice(3)));
+        if(sh && sh.phase) return sh;
+      }
+    }catch(e){}
+    // 2) localStorage: funciona en escritorio y Android Chrome.
+    try{
+      var raw = localStorage.getItem(KEY);
+      if(raw){ var s = JSON.parse(raw); if(s && s.phase) return s; }
+    }catch(e){}
+    return null;
+  }
+  function save(){
+    var json;
+    try{ json = JSON.stringify(state); }catch(e){ return; }
+    try{ localStorage.setItem(KEY, json); }catch(e){}
+    // Espejamos el estado en el hash de la URL = persistencia real en mobile.
+    try{ history.replaceState(null, "", "#s2=" + encodeURIComponent(json)); }
+    catch(e){ try{ location.replace("#s2=" + encodeURIComponent(json)); }catch(e2){} }
+  }
+
+  var state = load() || freshSetupState();
+  if(state.phase === "setup"){
+    setupNames = (state.setupNames && state.setupNames.length >= 2) ? state.setupNames.slice() : ["", ""];
+  }
+
+  /* ---------- Helpers de juego ---------- */
+
+  function barColor(total){
+    var r = total / LIMIT;
+    if(r >= 0.85) return "var(--copa)";
+    if(r >= 0.6)  return "var(--oro)";
+    return "var(--basto)";
+  }
+
+  function namesById(){
+    var m = {};
+    state.players.forEach(function(p){ m[p.id] = p.name; });
+    return m;
+  }
+
+  /* ---------- Lógica ---------- */
+
+  function applyRound(scores){
+    var before = deep(state.players);
+    var working = deep(state.players);
+
+    working.forEach(function(p){
+      if(p.status === "active" && Object.prototype.hasOwnProperty.call(scores, p.id)){
+        p.total += scores[p.id];
+      }
+    });
+
+    var activeW   = working.filter(function(p){ return p.status === "active"; });
+    var bustees   = activeW.filter(function(p){ return p.total > LIMIT; }).map(function(p){ return p.id; });
+    var remaining = activeW.filter(function(p){ return p.total <= LIMIT; });
+    var target    = remaining.length ? Math.max.apply(null, remaining.map(function(p){ return p.total; })) : null;
+    var eligible  = remaining.length >= 2;
+
+    if(bustees.length === 0){
+      finalize(before, working, scores, { reentries:{}, outs:[] });
+      return;
+    }
+    if(!eligible){
+      // No alcanza para reenganche: todos los que se pasaron quedan afuera.
+      bustees.forEach(function(id){
+        var p = find(working, id);
+        p.status = "out";
+        p.outOrder = ++state.outCounter;
+      });
+      finalize(before, working, scores, { reentries:{}, outs:bustees.slice() });
+      return;
+    }
+    // Hay que preguntar: reenganche o afuera, para cada uno.
+    state.pending = { scores:scores, before:before, working:working, bustees:bustees, target:target };
+    save();
+    render();
+  }
+
+  function confirmReentry(){
+    var pg = state.pending;
+    if(!pg) return;
+
+    var decisions = {};
+    for(var i = 0; i < pg.bustees.length; i++){
+      var id = pg.bustees[i];
+      var sel = document.querySelector('input[name="re-' + id + '"]:checked');
+      if(!sel) return; // falta elegir alguno
+      decisions[id] = sel.value;
+    }
+
+    var working = pg.working;
+    var reentries = {};
+    var outs = [];
+
+    pg.bustees.forEach(function(id){
+      var p = find(working, id);
+      if(decisions[id] === "in"){
+        p.status = "active";
+        p.total = pg.target;
+        p.reenganches = (p.reenganches || 0) + 1;
+        reentries[id] = pg.target;
+      }else{
+        p.status = "out";
+        p.outOrder = ++state.outCounter;
+        outs.push(id);
+      }
+    });
+
+    finalize(pg.before, working, pg.scores, { reentries:reentries, outs:outs });
+  }
+
+  function finalize(before, working, scores, meta){
+    var now = Date.now();
+    var durationMs = state.roundStartedAt ? (now - state.roundStartedAt) : null;
+
+    state.players = working;
+    state.rounds.push({
+      n: state.rounds.length + 1,
+      scores: scores,
+      before: before,
+      reentries: meta.reentries || {},
+      outs: meta.outs || [],
+      dealerId: state.dealerId || null,
+      startedAt: state.roundStartedAt || null,
+      durationMs: durationMs
+    });
+
+    var active = state.players.filter(function(p){ return p.status === "active"; });
+    if(active.length === 1){
+      state.winnerId = active[0].id;
+      state.phase = "finished";
+      state.finishedAt = now;
+    }else if(active.length === 0){
+      var w = state.players.slice().sort(function(a,b){ return a.total - b.total; })[0];
+      state.winnerId = w ? w.id : null;
+      state.phase = "finished";
+      state.finishedAt = now;
+    }else{
+      state.phase = "playing";
+      state.roundStartedAt = now;                    // arranca el reloj de la nueva ronda
+      state.dealerId = nextDealerId(state.dealerId); // el reparto pasa a la siguiente silla activa
+    }
+
+    state.pending = null;
+    save();
+    render();
+  }
+
+  function undo(){
+    if(state.rounds.length === 0) return;
+    var last = state.rounds.pop();
+    state.players = deep(last.before);
+    var orders = state.players.map(function(p){ return p.outOrder; }).filter(function(x){ return x != null; });
+    state.outCounter = orders.length ? Math.max.apply(null, orders) : 0;
+    state.winnerId = null;
+    state.phase = "playing";
+    state.finishedAt = null;
+    if(last.dealerId) state.dealerId = last.dealerId; // vuelve el reparto de la ronda reabierta
+    state.roundStartedAt = Date.now();                // reinicia el reloj de esa ronda
+    state.pending = null;
+    save();
+    render();
+  }
+
+  function cancelPending(){
+    state.pending = null;
+    save();
+    render();
+  }
+
+  function find(arr, id){
+    for(var i = 0; i < arr.length; i++){ if(arr[i].id === id) return arr[i]; }
+    return null;
+  }
+
+  /* ---------- Temporizadores + reparto ---------- */
+
+  function two(n){ return (n < 10 ? "0" : "") + n; }
+  function fmtDur(ms){
+    if(!ms || ms < 0) ms = 0;
+    var s = Math.floor(ms / 1000);
+    var h = Math.floor(s / 3600), m = Math.floor((s % 3600) / 60), ss = s % 60;
+    return h > 0 ? (h + ":" + two(m) + ":" + two(ss)) : (two(m) + ":" + two(ss));
+  }
+  function indexOfId(id){
+    for(var i = 0; i < state.players.length; i++){ if(state.players[i].id === id) return i; }
+    return -1;
+  }
+  function nextDealerId(fromId){
+    var n = state.players.length, idx = indexOfId(fromId);
+    if(idx < 0) idx = 0;
+    for(var k = 1; k <= n; k++){
+      var p = state.players[(idx + k) % n];
+      if(p.status === "active") return p.id;
+    }
+    return fromId; // no debería pasar: siempre queda al menos uno activo
+  }
+  function totalMs(){
+    if(!state.startedAt) return 0;
+    return (state.finishedAt || Date.now()) - state.startedAt;
+  }
+  function roundMs(){
+    if(!state.roundStartedAt || state.phase !== "playing") return 0;
+    return Date.now() - state.roundStartedAt;
+  }
+  function updateTimers(){
+    var t = document.getElementById("t-total"); if(t) t.textContent = fmtDur(totalMs());
+    var r = document.getElementById("t-round"); if(r) r.textContent = fmtDur(roundMs());
+  }
+  var tickHandle = null;
+  function stopTicking(){ if(tickHandle){ clearInterval(tickHandle); tickHandle = null; } }
+  function startTicking(){
+    stopTicking();
+    if(state.phase === "playing" && state.startedAt){
+      tickHandle = setInterval(updateTimers, 1000);
+    }
+  }
+  function chooseFirstDealer(id){
+    if(!find(state.players, id)) return;
+    var now = Date.now();
+    state.dealerId = id;
+    state.startedAt = now;
+    state.roundStartedAt = now;
+    state.finishedAt = null;
+    save();
+    render();
+  }
+
+  /* ---------- Acciones de setup ---------- */
+
+  function syncNames(){
+    setupNames = [].map.call(document.querySelectorAll(".name-input"), function(el){ return el.value; });
+  }
+  function persistSetup(){ state.setupNames = setupNames; save(); }
+
+  function addPlayer(){
+    syncNames();
+    if(setupNames.length < MAX) setupNames.push("");
+    setupError = "";
+    persistSetup();
+    render();
+  }
+  function removePlayer(i){
+    syncNames();
+    if(setupNames.length > 2) setupNames.splice(i, 1);
+    setupError = "";
+    persistSetup();
+    render();
+  }
+  function startGame(){
+    syncNames();
+    var names = setupNames.map(function(s){ return s.trim(); }).filter(Boolean);
+    if(names.length < 2){
+      setupError = "Cargá al menos dos jugadores para empezar.";
+      persistSetup();
+      render();
+      return;
+    }
+    state = {
+      phase: "playing",
+      players: names.map(function(n, i){
+        return { id:"p" + i, name:n, total:0, status:"active", outOrder:null, reenganches:0 };
+      }),
+      rounds: [], outCounter:0, winnerId:null, pending:null,
+      dealerId:null, startedAt:null, roundStartedAt:null, finishedAt:null
+    };
+    save();
+    render();
+  }
+
+  function newGame(){
+    function doIt(){
+      setupNames = state.players.length ? state.players.map(function(p){ return p.name; }) : ["", ""];
+      if(setupNames.length < 2) setupNames = ["", ""];
+      setupError = "";
+      state = freshSetupState();
+      state.setupNames = setupNames;
+      confirmAsk = null;
+      save();
+      render();
+    }
+    if(state.rounds.length > 0){
+      askConfirm({ title:"¿Arrancar de nuevo?", msg:"Se borra la partida actual y todos los puntajes.", ok:"Sí, nueva partida", onOk:doIt });
+    }else{
+      doIt();
+    }
+  }
+  function rematch(){
+    state.players.forEach(function(p){
+      p.total = 0; p.status = "active"; p.outOrder = null; p.reenganches = 0;
+    });
+    state.rounds = []; state.outCounter = 0; state.winnerId = null; state.phase = "playing"; state.pending = null;
+    state.startedAt = null; state.roundStartedAt = null; state.finishedAt = null;
+    state.dealerId = null; // vuelve a preguntar quién reparte primero
+    save();
+    render();
+  }
+
+  /* ---------- Cargar ronda ---------- */
+
+  function setRound(id, val){
+    var el = document.querySelector('[data-round-input="' + id + '"]');
+    if(el){ el.value = val; el.focus(); }
+  }
+  function sumRound(){
+    var active = state.players.filter(function(p){ return p.status === "active"; });
+    var scores = {};
+    active.forEach(function(p){
+      var el = document.querySelector('[data-round-input="' + p.id + '"]');
+      var v = el ? el.value.trim() : "";
+      var n = v === "" ? 0 : Number(v);
+      if(!isFinite(n)) n = 0;
+      scores[p.id] = Math.round(n);
+    });
+    applyRound(scores);
+  }
+
+  /* ---------- Render: SETUP ---------- */
+
+  function renderSetup(){
+    var inputs = setupNames.map(function(n, i){
+      return '<div class="field">' +
+        '<input class="name-input" type="text" value="' + esc(n) + '" placeholder="Jugador ' + (i+1) + '" maxlength="20" autocomplete="off">' +
+        (setupNames.length > 2 ? '<button class="icon-btn" type="button" data-action="remove-player" data-index="' + i + '" aria-label="Quitar jugador">\u00D7</button>' : '') +
+      '</div>';
+    }).join("");
+
+    return '' +
+    '<div class="wrap">' +
+      '<header class="head"><div class="word">Chinch\u00F3n</div><div class="tag">Anotador de la mesa</div></header>' +
+      '<div class="panel">' +
+        '<div class="panel-h">\u00BFQui\u00E9nes juegan?</div>' +
+        '<div class="fields">' + inputs + '</div>' +
+        (setupNames.length < MAX ? '<button class="btn btn-add" type="button" data-action="add-player">Agregar jugador</button>' : '') +
+        (setupError ? '<div class="err">' + esc(setupError) + '</div>' : '') +
+        '<p class="rule-note">El que pasa de ' + LIMIT + ' queda afuera. Puede volver enganch\u00E1ndose con el puntaje m\u00E1s alto que siga en juego, siempre que queden al menos dos jugando. Gana el \u00FAltimo en pie.</p>' +
+        '<button class="btn btn-primary btn-block" type="button" data-action="start-game">Empezar partida</button>' +
+      '</div>' +
+    '</div>';
+  }
+
+  /* ---------- Render: JUEGO ---------- */
+
+  function pcard(p, isLead, lastScores){
+    var out = p.status === "out";
+    var pct = clamp((p.total < 0 ? 0 : p.total) / LIMIT, 0, 1) * 100;
+    var color = out ? "var(--copa)" : barColor(p.total);
+    var atRisk = !out && (p.total / LIMIT) >= 0.85;
+
+    var delta = "";
+    if(Object.prototype.hasOwnProperty.call(lastScores, p.id)){
+      var s = lastScores[p.id];
+      delta = '<span class="chip chip-muted">\u00FAltima ' + (s < 0 ? "\u2212" : "+") + Math.abs(s) + '</span>';
+    }
+
+    return '' +
+    '<div class="pcard ' + (out ? "out" : "") + ' ' + (isLead ? "lead" : "") + '">' +
+      '<div class="pc-top">' +
+        '<span class="pname"><span class="pn-text">' + esc(p.name) + '</span>' +
+          (isLead ? '<span class="chip chip-gold">puntero</span>' : '') +
+        '</span>' +
+        '<span class="pscore">' + p.total + '</span>' +
+      '</div>' +
+      '<div class="bar"><div class="bar-fill ' + (atRisk ? "risk" : "") + '" style="width:' + pct + '%;background:' + color + '"></div></div>' +
+      '<div class="chips">' +
+        (out ? '<span class="chip chip-red">fuera</span>' : '') +
+        (atRisk ? '<span class="chip chip-red">al borde de ' + LIMIT + '</span>' : '') +
+        (p.reenganches > 0 ? '<span class="chip chip-ghost">reenganche \u00D7' + p.reenganches + '</span>' : '') +
+        delta +
+      '</div>' +
+    '</div>';
+  }
+
+  function entryHtml(active){
+    var rows = active.map(function(p){
+      return '<div class="entry-row">' +
+        '<label class="er-name" for="ri-' + p.id + '">' + esc(p.name) + '</label>' +
+        '<input class="num-input" id="ri-' + p.id + '" data-round-input="' + p.id + '" type="number" inputmode="numeric" step="1" placeholder="0">' +
+        '<div class="qchips">' +
+          '<button class="qchip" type="button" data-action="set-round" data-id="' + p.id + '" data-val="0">0</button>' +
+          '<button class="qchip" type="button" data-action="set-round" data-id="' + p.id + '" data-val="-10">\u221210</button>' +
+        '</div>' +
+      '</div>';
+    }).join("");
+
+    return '<div class="entry">' +
+      '<div class="entry-head">Ronda ' + (state.rounds.length + 1) + '</div>' +
+      '<div class="entry-sub">\u00BFCu\u00E1nto sum\u00F3 cada uno?</div>' +
+      rows +
+      '<div class="entry-foot">' +
+        '<span class="hint">0 = cerr\u00F3 \u00B7 \u221210 = chinch\u00F3n</span>' +
+        '<button class="btn btn-primary" type="button" data-action="sum-round">Sumar ronda</button>' +
+      '</div>' +
+    '</div>';
+  }
+
+  function roundItem(r, names){
+    var parts = Object.keys(r.scores).map(function(id){
+      var s = r.scores[id];
+      var sign = s < 0 ? "\u2212" : "+";
+      var extra = "";
+      if(r.reentries && r.reentries[id] != null) extra += ' <span class="mini gold">\u21A9 ' + r.reentries[id] + '</span>';
+      if(r.outs && r.outs.indexOf(id) !== -1) extra += ' <span class="mini red">afuera</span>';
+      return '<span class="rchip"><b>' + esc(names[id] || "\u2014") + '</b> ' + sign + Math.abs(s) + extra + '</span>';
+    });
+    var meta = "";
+    if(r.dealerId && names[r.dealerId]) meta += '<span class="ri-deal">\uD83C\uDCA0 ' + esc(names[r.dealerId]) + '</span>';
+    if(r.durationMs != null) meta += '<span class="ri-dur">\u23F1 ' + fmtDur(r.durationMs) + '</span>';
+    if(meta) meta = ' <span class="ri-meta">' + meta + '</span>';
+    return '<div class="round-item"><div class="ri-n">Ronda ' + r.n + meta + '</div><div class="ri-chips">' + parts.join("") + '</div></div>';
+  }
+
+  function histHtml(){
+    if(state.rounds.length === 0) return "";
+    var names = namesById();
+    var body = state.rounds.slice().reverse().map(function(r){ return roundItem(r, names); }).join("");
+    var n = state.rounds.length;
+    return '<details class="hist">' +
+      '<summary>Historial \u00B7 ' + n + ' ronda' + (n === 1 ? "" : "s") + '</summary>' +
+      '<div class="hist-body">' + body + '</div>' +
+    '</details>';
+  }
+
+  function modalHtml(){
+    var pg = state.pending;
+    if(!pg) return "";
+    var names = namesById();
+    function totalOf(id){ return find(pg.working, id).total; }
+
+    var rows = pg.bustees.map(function(id){
+      return '<div class="bustee">' +
+        '<div class="b-name">' + esc(names[id]) + ' <span class="b-over">lleg\u00F3 a ' + totalOf(id) + '</span></div>' +
+        '<div class="opts">' +
+          '<label class="opt"><input type="radio" name="re-' + id + '" value="in"><span>Se engancha \u00B7 vuelve con ' + pg.target + '</span></label>' +
+          '<label class="opt"><input type="radio" name="re-' + id + '" value="out"><span>Queda afuera</span></label>' +
+        '</div>' +
+      '</div>';
+    }).join("");
+
+    return '<div class="overlay">' +
+      '<div class="modal" tabindex="-1" role="dialog" aria-modal="true" aria-labelledby="m-t">' +
+        '<h2 id="m-t" class="m-title">Alguien se pas\u00F3 de ' + LIMIT + '</h2>' +
+        '<p class="m-sub">Puede volver enganch\u00E1ndose con el puntaje m\u00E1s alto que sigue en juego (' + pg.target + '), o quedar afuera. Eleg\u00ED para cada uno.</p>' +
+        '<div class="bustees">' + rows + '</div>' +
+        '<div class="m-actions">' +
+          '<button class="btn btn-ghost" type="button" data-action="cancel-pending">Cancelar carga</button>' +
+          '<button class="btn btn-primary" type="button" data-action="confirm-reentry" disabled>Confirmar ronda</button>' +
+        '</div>' +
+      '</div>' +
+    '</div>';
+  }
+
+  function statusbarHtml(){
+    var dn = find(state.players, state.dealerId);
+    return '<div class="statusbar">' +
+      '<div class="timers">' +
+        '<div class="tmr"><span class="tmr-k">Partida</span><span class="tmr-v" id="t-total">' + fmtDur(totalMs()) + '</span></div>' +
+        '<div class="tmr round"><span class="tmr-k">Ronda</span><span class="tmr-v" id="t-round">' + fmtDur(roundMs()) + '</span></div>' +
+      '</div>' +
+      '<div class="dealer"><span class="dealer-k">Reparte</span><span class="dealer-v">' + esc(dn ? dn.name : "\u2014") + '</span></div>' +
+    '</div>';
+  }
+  function dealerPickHtml(){
+    var opts = state.players.map(function(p, i){
+      return '<button class="deal-opt" type="button" data-action="pick-dealer" data-id="' + p.id + '">' +
+        '<span class="do-seat">' + (i + 1) + '</span>' +
+        '<span class="do-name">' + esc(p.name) + '</span>' +
+        '<span class="do-go" aria-hidden="true">\u203A</span>' +
+      '</button>';
+    }).join("");
+    return '<div class="wrap">' +
+      '<div class="topbar"><div class="tb-left"><span class="tb-word">Chinch\u00F3n</span></div>' +
+        '<div class="tb-right"><button class="menu-btn" type="button" data-action="new-game">Salir</button></div></div>' +
+      '<div class="panel">' +
+        '<div class="panel-h">\u00BFQui\u00E9n reparte primero?</div>' +
+        '<p class="deal-sub">El reparto rota una silla por ronda, en el mismo orden en que cargaste a los jugadores (el de al lado, en la mesa real).</p>' +
+        '<div class="deal-opts">' + opts + '</div>' +
+      '</div>' +
+    '</div>';
+  }
+  function renderGame(){
+    if(!state.dealerId) return dealerPickHtml();
+    var active = state.players.filter(function(p){ return p.status === "active"; });
+    var out    = state.players.filter(function(p){ return p.status === "out"; });
+    var minActive = active.length ? Math.min.apply(null, active.map(function(p){ return p.total; })) : null;
+    var showLead = state.rounds.length > 0;
+    var last = state.rounds.length ? state.rounds[state.rounds.length - 1] : null;
+    var lastScores = last ? last.scores : {};
+
+    var ordered = active.slice().sort(function(a,b){ return a.total - b.total; })
+      .concat(out.slice().sort(function(a,b){ return a.total - b.total; }));
+
+    var board = ordered.map(function(p){
+      var isLead = showLead && p.status === "active" && p.total === minActive;
+      return pcard(p, isLead, lastScores);
+    }).join("");
+
+    return '' +
+    '<div class="wrap">' +
+      '<div class="topbar">' +
+        '<div class="tb-left"><span class="tb-word">Chinch\u00F3n</span><span class="tb-round">Ronda ' + (state.rounds.length + 1) + '</span></div>' +
+        '<div class="tb-right">' +
+          (state.rounds.length ? '<button class="menu-btn" type="button" data-action="undo">Deshacer</button>' : '') +
+          '<button class="menu-btn" type="button" data-action="new-game">Nueva</button>' +
+        '</div>' +
+      '</div>' +
+      statusbarHtml() +
+      '<div class="board">' + board + '</div>' +
+      entryHtml(active) +
+      histHtml() +
+    '</div>' +
+    modalHtml();
+  }
+
+  /* ---------- Render: FIN ---------- */
+
+  function cupSvg(){
+    return '<svg class="cup" viewBox="0 0 48 48" aria-hidden="true">' +
+      '<path fill="currentColor" d="M12 6h24v8c0 8.8-5.3 16-12 16S12 22.8 12 14V6z"/>' +
+      '<path fill="currentColor" d="M22 29h4v6h-4z"/>' +
+      '<path fill="currentColor" d="M14 36h20v4H14z"/>' +
+      '<path fill="none" stroke="currentColor" stroke-width="3" d="M12 9H7v4c0 4 2.5 7 7 7M36 9h5v4c0 4-2.5 7-7 7"/>' +
+    '</svg>';
+  }
+
+  function renderFinished(){
+    var w = find(state.players, state.winnerId) || state.players[0];
+    var dur = (state.finishedAt && state.startedAt) ? fmtDur(state.finishedAt - state.startedAt) : null;
+    var nr = state.rounds.length;
+    var others = state.players.filter(function(p){ return p.id !== w.id; })
+      .sort(function(a,b){ return (b.outOrder || 0) - (a.outOrder || 0) || a.total - b.total; });
+    var rows = [w].concat(others);
+
+    var list = rows.map(function(p, i){
+      return '<div class="standing ' + (i === 0 ? "first" : "") + '">' +
+        '<span class="pos">' + (i + 1) + '</span>' +
+        '<span class="s-name">' + esc(p.name) + '</span>' +
+        '<span class="s-total">' + p.total + '</span>' +
+      '</div>';
+    }).join("");
+
+    return '' +
+    '<div class="wrap">' +
+      '<div class="win">' +
+        '<div class="cup-wrap">' + cupSvg() + '</div>' +
+        '<div>' +
+          '<div class="win-eyebrow">Gan\u00F3</div>' +
+          '<h1 class="win-name">' + esc(w.name) + '</h1>' +
+          '<div class="win-sub">cerr\u00F3 con ' + w.total + (w.total === 1 ? " punto" : " puntos") + '</div>' +
+          (dur ? '<div class="win-time">\u23F1 dur\u00F3 ' + dur + ' \u00B7 ' + nr + (nr === 1 ? ' ronda' : ' rondas') + '</div>' : '') +
+        '</div>' +
+      '</div>' +
+      '<div class="panel">' +
+        '<div class="panel-h">Posiciones</div>' +
+        '<div class="standings">' + list + '</div>' +
+      '</div>' +
+      '<div class="end-actions">' +
+        '<button class="btn btn-primary" type="button" data-action="rematch">Revancha</button>' +
+        '<button class="btn btn-ghost" type="button" data-action="new-game">Nueva partida</button>' +
+      '</div>' +
+      '<button class="link-undo" type="button" data-action="undo">Deshacer \u00FAltima ronda</button>' +
+    '</div>';
+  }
+
+  /* ---------- Render dispatcher ---------- */
+
+  function updateConfirmState(){
+    var pg = state.pending;
+    if(!pg) return;
+    var allChosen = pg.bustees.every(function(id){
+      return document.querySelector('input[name="re-' + id + '"]:checked');
+    });
+    var btn = document.querySelector('[data-action="confirm-reentry"]');
+    if(btn) btn.disabled = !allChosen;
+  }
+
+  function askConfirm(opts){ confirmAsk = opts; render(); }
+  function confirmHtml(){
+    if(!confirmAsk) return "";
+    return '<div class="overlay">' +
+      '<div class="modal" tabindex="-1" role="alertdialog" aria-modal="true">' +
+        '<h2 class="m-title">' + esc(confirmAsk.title) + '</h2>' +
+        '<p class="m-sub">' + esc(confirmAsk.msg) + '</p>' +
+        '<div class="m-actions">' +
+          '<button class="btn btn-ghost" type="button" data-action="confirm-no">Cancelar</button>' +
+          '<button class="btn btn-danger" type="button" data-action="confirm-yes">' + esc(confirmAsk.ok || "Confirmar") + '</button>' +
+        '</div>' +
+      '</div>' +
+    '</div>';
+  }
+
+  function render(){
+    var html;
+    if(state.phase === "setup") html = renderSetup();
+    else if(state.phase === "finished") html = renderFinished();
+    else html = renderGame();
+    html += confirmHtml();
+
+    app.innerHTML = html;
+
+    updateTimers();
+    startTicking();
+
+    if(state.pending){
+      var m = document.querySelector(".modal");
+      if(m) m.focus();
+      updateConfirmState();
+    }
+  }
+
+  /* ---------- Eventos ---------- */
+
+  app.addEventListener("click", function(e){
+    var t = e.target.closest("[data-action]");
+    if(!t) return;
+    var a = t.getAttribute("data-action");
+    if(a === "add-player")     return addPlayer();
+    if(a === "remove-player")  return removePlayer(parseInt(t.getAttribute("data-index"), 10));
+    if(a === "start-game")     return startGame();
+    if(a === "pick-dealer")    return chooseFirstDealer(t.getAttribute("data-id"));
+    if(a === "set-round")      return setRound(t.getAttribute("data-id"), t.getAttribute("data-val"));
+    if(a === "sum-round")      return sumRound();
+    if(a === "confirm-reentry")return confirmReentry();
+    if(a === "cancel-pending") return cancelPending();
+    if(a === "undo")           return undo();
+    if(a === "new-game")       return newGame();
+    if(a === "rematch")        return rematch();
+    if(a === "confirm-yes"){ var fn = confirmAsk && confirmAsk.onOk; confirmAsk = null; if(fn) fn(); return; }
+    if(a === "confirm-no"){ confirmAsk = null; return render(); }
+  });
+
+  app.addEventListener("change", function(e){
+    if(e.target.matches('input[type="radio"][name^="re-"]')) updateConfirmState();
+  });
+
+  app.addEventListener("keydown", function(e){
+    if(e.key === "Enter" && e.target.matches(".num-input")){
+      e.preventDefault();
+      sumRound();
+    }
+  });
+
+  /* ---------- Iconos (una sola copia de cada uno) ---------- */
+  var ICON = { i180: "data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAALQAAAC0CAIAAACyr5FlAAAABmJLR0QA/wD/AP+gvaeTAAAgAElEQVR4nO2deZAc133ff69fXzM9987M3ljcIC6CAAESoA7wAMlEBylGjiRTPlRlSVYllbjKdiyWoyRlxY5L...[TRUNC]
+  (function(){
+    function mk(rel, href, attrs){ var l = document.createElement("link"); l.rel = rel; l.href = href; if(attrs){ for(var k in attrs) l.setAttribute(k, attrs[k]); } document.head.appendChild(l); }
+    try{ mk("apple-touch-icon", ICON.i180); mk("icon", ICON.i192, { type:"image/png", sizes:"192x192" }); }catch(e){}
+  })();
+
+  /* ---------- PWA: manifest + service worker ---------- */
+  (function setupPWA(){
+    try{
+      var base  = location.href.split("#")[0];
+      var scope = base.replace(/[^/]*$/, "");
+      var manifest = {
+        name: "Chinch\u00F3n \u00B7 Anotador",
+        short_name: "Chinch\u00F3n",
+        start_url: base,
+        scope: scope,
+        display: "standalone",
+        orientation: "portrait",
+        background_color: "#0f262b",
+        theme_color: "#0f262b",
+        icons: [
+          { src: ICON.i192, sizes: "192x192", type: "image/png", purpose: "any" },
+          { src: ICON.i512, sizes: "512x512", type: "image/png", purpose: "any" },
+          { src: ICON.i512, sizes: "512x512", type: "image/png", purpose: "maskable" }
+        ]
+      };
+      var blob = new Blob([JSON.stringify(manifest)], { type: "application/manifest+json" });
+      var link = document.createElement("link");
+      link.rel = "manifest";
+      link.href = URL.createObjectURL(blob);
+      document.head.appendChild(link);
+    }catch(e){}
+
+    // Service worker: solo aporta si el archivo está servido por http(s) y existe sw.js.
+    // En file:// no corre (y no pasa nada: la app anda igual).
+    if("serviceWorker" in navigator && location.protocol.indexOf("http") === 0){
+      try{ navigator.serviceWorker.register("sw.js").catch(function(){}); }catch(e){}
+    }
+  })();
+
+  document.addEventListener("visibilitychange", function(){ if(!document.hidden) updateTimers(); });
+
+  render();
+})();
+</script>
+</body>
+</html>

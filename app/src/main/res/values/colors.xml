@@ -1,0 +1,8 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <!-- Solo lo que necesitan los temas de ventana y el icono (antes de que exista Compose).
+         La paleta completa vive en ui/theme/Color.kt. Anverso (claro) por defecto; Reverso en values-night. -->
+    <color name="fondo">#EEF0F4</color>
+    <color name="tinta_imprenta">#14213D</color>
+    <color name="oro">#F2C230</color>
+</resources>

@@ -1,0 +1,107 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- Splash ANIMADO (API 31+): "se da vuelta la carta", 450 ms. El dorso se cierra sobre su eje
+     (scaleX 1 -> 0), la cara se abre (0 -> 1), el naipe se inclina a -6 grados y la moneda se asienta
+     (0.85 -> 1). Solo transformaciones de grupo, sin rebote ni bucle. El cuadro final es identico
+     a drawable/splash_icon.xml. Sin probar en dispositivo (no hay emulador en el entorno). -->
+<animated-vector xmlns:android="http://schemas.android.com/apk/res/android"
+    xmlns:aapt="http://schemas.android.com/aapt">
+    <aapt:attr name="android:drawable">
+        <vector
+            android:width="288dp"
+            android:height="288dp"
+            android:viewportWidth="108"
+            android:viewportHeight="108">
+            <group
+                android:name="inclinacion"
+                android:pivotX="54"
+                android:pivotY="54"
+                android:rotation="0">
+                <group
+                    android:name="dorso"
+                    android:pivotX="54"
+                    android:pivotY="54"
+                    android:scaleX="1">
+                    <path android:pathData="M40.5,28 H67.5 a4.5,4.5 0 0,1 4.5,4.5 V75.5 a4.5,4.5 0 0,1 -4.5,4.5 H40.5 a4.5,4.5 0 0,1 -4.5,-4.5 V32.5 a4.5,4.5 0 0,1 4.5,-4.5 Z" android:fillColor="#FF213B6B" android:strokeColor="#FF9DBEFF" android:strokeWidth="1.75" />
+                    <path android:pathData="M41.5,31.5 H66.5 a2,2 0 0,1 2,2 V74.5 a2,2 0 0,1 -2,2 H41.5 a2,2 0 0,1 -2,-2 V33.5 a2,2 0 0,1 2,-2 Z" android:strokeColor="#FF9DBEFF" android:strokeWidth="1" />
+                    <path android:pathData="M54,43 L62,54 L54,65 L46,54 Z" android:strokeColor="#FF9DBEFF" android:strokeWidth="1.25" android:strokeLineJoin="round" />
+                </group>
+                <group
+                    android:name="cara"
+                    android:pivotX="54"
+                    android:pivotY="54"
+                    android:scaleX="0">
+                    <path android:pathData="M40.5,28 H67.5 a4.5,4.5 0 0,1 4.5,4.5 V75.5 a4.5,4.5 0 0,1 -4.5,4.5 H40.5 a4.5,4.5 0 0,1 -4.5,-4.5 V32.5 a4.5,4.5 0 0,1 4.5,-4.5 Z" android:fillColor="#FFFCFCFA" android:strokeColor="#FF14213D" android:strokeWidth="1.75" />
+                    <path android:pathData="M41.5,31.5 H66.5 a2,2 0 0,1 2,2 V74.5 a2,2 0 0,1 -2,2 H41.5 a2,2 0 0,1 -2,-2 V33.5 a2,2 0 0,1 2,-2 Z" android:strokeColor="#FF14213D" android:strokeWidth="1" />
+                    <group
+                        android:name="oro"
+                        android:pivotX="54"
+                        android:pivotY="54"
+                        android:scaleX="0.85"
+                        android:scaleY="0.85">
+                        <path android:pathData="M44.5,54 a9.5,9.5 0 1,0 19.0,0 a9.5,9.5 0 1,0 -19.0,0 Z" android:fillColor="#FFF2C230" android:strokeColor="#FF14213D" android:strokeWidth="1.5" />
+                        <path android:pathData="M48.5,54 a5.5,5.5 0 1,0 11.0,0 a5.5,5.5 0 1,0 -11.0,0 Z" android:strokeColor="#FF14213D" android:strokeWidth="1" />
+                        <path android:pathData="M52.2,54 a1.8,1.8 0 1,0 3.6,0 a1.8,1.8 0 1,0 -3.6,0 Z" android:fillColor="#FF14213D" />
+                    </group>
+                </group>
+            </group>
+        </vector>
+    </aapt:attr>
+    <target android:name="dorso">
+        <aapt:attr name="android:animation">
+            <objectAnimator
+                android:duration="160"
+                android:interpolator="@android:interpolator/fast_out_linear_in"
+                android:propertyName="scaleX"
+                android:startOffset="0"
+                android:valueFrom="1"
+                android:valueTo="0"
+                android:valueType="floatType" />
+        </aapt:attr>
+    </target>
+    <target android:name="cara">
+        <aapt:attr name="android:animation">
+            <objectAnimator
+                android:duration="240"
+                android:interpolator="@android:interpolator/linear_out_slow_in"
+                android:propertyName="scaleX"
+                android:startOffset="160"
+                android:valueFrom="0"
+                android:valueTo="1"
+                android:valueType="floatType" />
+        </aapt:attr>
+    </target>
+    <target android:name="inclinacion">
+        <aapt:attr name="android:animation">
+            <objectAnimator
+                android:duration="290"
+                android:interpolator="@android:interpolator/fast_out_slow_in"
+                android:propertyName="rotation"
+                android:startOffset="160"
+                android:valueFrom="0"
+                android:valueTo="-6"
+                android:valueType="floatType" />
+        </aapt:attr>
+    </target>
+    <target android:name="oro">
+        <aapt:attr name="android:animation">
+            <set>
+                <objectAnimator
+                    android:duration="200"
+                    android:interpolator="@android:interpolator/fast_out_slow_in"
+                    android:propertyName="scaleX"
+                    android:startOffset="250"
+                    android:valueFrom="0.85"
+                    android:valueTo="1"
+                    android:valueType="floatType" />
+                <objectAnimator
+                    android:duration="200"
+                    android:interpolator="@android:interpolator/fast_out_slow_in"
+                    android:propertyName="scaleY"
+                    android:startOffset="250"
+                    android:valueFrom="0.85"
+                    android:valueTo="1"
+                    android:valueType="floatType" />
+            </set>
+        </aapt:attr>
+    </target>
+</animated-vector>
