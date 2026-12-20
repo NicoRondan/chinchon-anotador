@@ -3,7 +3,13 @@
 Anotador de puntos para el Chinchón, como app nativa de Android (Kotlin + Jetpack Compose).
 Funciona sin conexión, no pide permisos y no recolecta datos.
 
-![Antes y después del rediseño](docs/img/antes-y-despues.png)
+![Pantallas de la app](docs/img/pantallas.png)
+
+## Descargar
+
+**[Descargar el APK (versión 1.0.0)](https://github.com/NicoRondan/chinchon-anotador/raw/main/descargas/chinchon-anotador-1.0.0.apk)**
+
+Abrí el archivo en un celular Android y aceptá el aviso de "instalar apps desconocidas". Sólo funciona en Android.
 
 ## Qué hace
 

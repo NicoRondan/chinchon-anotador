@@ -35,3 +35,6 @@ Thumbs.db
 
 # Node (herramientas de paridad)
 node_modules/
+
+# El APK publicado para descargar sí se versiona
+!descargas/*.apk
